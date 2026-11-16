@@ -17,6 +17,10 @@ cp .env.example .env        # add ANTHROPIC_API_KEY
 npm start                   # http://localhost:3000
 ```
 
+### Windows without admin rights
+
+No Node.js install needed: put the portable Node.js (the `node-vXX-win-x64.zip` from nodejs.org, extracted and renamed to `node`) next to `start-arya.bat`, then double-click `start-arya.bat`. On the first run it asks for the API key, installs the libraries if they're missing, reuses the Windows proxy and company certificates, and opens the browser. A ready-made bundle of all this is the `Arya-Windows.zip` package.
+
 On first start, four curated starter notes are loaded (IS 4622, IS 11639, other HM codes, HEP/PSP practice). Then open **Knowledge base → Add documents** and upload your licensed IS code PDFs and project design documents.
 
 ## Configuration (`.env`)
