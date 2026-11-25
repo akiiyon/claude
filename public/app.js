@@ -305,7 +305,7 @@
     try {
       const s = await api('/api/stats');
       $('#kbCount').textContent = s.documents;
-      $('#stats').textContent = `${s.chunks} indexed passages · ${s.memories} learned notes · ${s.semantic ? 'hybrid search' : 'keyword search'}`;
+      $('#stats').textContent = `${s.chunks} indexed passages · ${s.memories} learned notes · ${s.semantic ? 'hybrid search' : 'keyword search'} · AI: ${s.provider} (${s.model})`;
     } catch { /* ignore */ }
   }
 

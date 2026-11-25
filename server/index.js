@@ -35,7 +35,7 @@ app.use('/api/chat', rateLimit({ windowMs: 60_000, limit: 20 }));
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 app.get('/api/health', (req, res) => res.json({ ok: true, auth: Boolean(config.appToken) }));
-app.get('/api/stats', (req, res) => res.json({ ...stats(), model: config.chatModel }));
+app.get('/api/stats', (req, res) => res.json({ ...stats(), provider: config.provider, model: config.chatModel }));
 
 // ---- Chat (Server-Sent Events over a POST response) ----
 app.post('/api/chat', wrap(async (req, res) => {
@@ -52,9 +52,13 @@ app.post('/api/chat', wrap(async (req, res) => {
   } catch (e) {
     if (!ac.signal.aborted) {
       console.error(e);
-      const message = e.status === 401 || /authentication/i.test(e.message || '')
-        ? 'The server has no valid ANTHROPIC_API_KEY. Add it to .env and restart.'
-        : e.status === 429 ? 'Rate limited by the model API — please retry in a moment.' : e.message || 'Unexpected error';
+      const badKey = e.status === 401 || e.status === 403 || /authentication|api key not valid|API_KEY_INVALID/i.test(e.message || '');
+      const message = badKey
+        ? `The server has no valid ${config.keyEnv || 'API key'} for ${config.provider}. Add it to .env and restart.`
+        : e.status === 429
+          ? (config.provider === 'gemini'
+            ? 'Gemini free-tier limit reached (requests per minute or per day). Wait a minute and retry, or try again tomorrow.'
+            : 'Rate limited by the model API — please retry in a moment.') : e.message || 'Unexpected error';
       send('error', { message });
     }
   }
@@ -128,5 +132,8 @@ app.listen(config.port, () => {
   const s = stats();
   console.log(`HM Consultant running on http://localhost:${config.port}`);
   console.log(`Knowledge: ${s.documents} documents, ${s.chunks} chunks, ${s.memories} learned notes. Semantic search: ${s.semantic ? 'on' : 'off (BM25 only)'}`);
-  if (!process.env.ANTHROPIC_API_KEY) console.warn('WARNING: ANTHROPIC_API_KEY is not set; chat will fail until it is.');
+  console.log(`AI provider: ${config.provider} · answers: ${config.chatModel} · background: ${config.utilityModel}`);
+  if (config.keyEnv && !config.apiKey) {
+    console.warn(`WARNING: ${config.keyEnv} is not set; chat will fail until it is.${config.keyHelp ? ` Get a free key at ${config.keyHelp}` : ''}`);
+  }
 });

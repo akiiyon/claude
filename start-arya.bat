@@ -17,20 +17,23 @@ if exist "%~dp0node\node.exe" (
   )
 )
 
-rem --- First run: create .env and ask for the API key -------------
+rem --- First run: create .env and ask for an API key ---------------
 if not exist ".env" copy ".env.example" ".env" >nul
-findstr /r /b /c:"ANTHROPIC_API_KEY=sk-" ".env" >nul && goto havekey
+findstr /r /b /c:"ANTHROPIC_API_KEY=sk-" /c:"GEMINI_API_KEY=." ".env" >nul && goto havekey
 echo.
-echo  First-time setup: Arya needs an Anthropic API key (starts with sk-ant-).
-echo  Get one at https://console.anthropic.com  ^>  API Keys.
+echo  First-time setup: Arya needs an AI key. Either:
+echo    - FREE Google Gemini key (starts with AIza) from https://aistudio.google.com/apikey
+echo    - or Anthropic Claude key (starts with sk-ant-) from https://console.anthropic.com
 echo.
 set "KEY="
-set /p "KEY=Paste your API key here and press Enter: "
+set /p "KEY=Paste your key here and press Enter: "
 if not defined KEY (echo No key entered. & pause & exit /b 1)
-> ".env.tmp" echo ANTHROPIC_API_KEY=%KEY%
-findstr /v /b /c:"ANTHROPIC_API_KEY=" ".env" >> ".env.tmp"
+set "KEYVAR=GEMINI_API_KEY"
+if /i "%KEY:~0,7%"=="sk-ant-" set "KEYVAR=ANTHROPIC_API_KEY"
+> ".env.tmp" echo %KEYVAR%=%KEY%
+findstr /v /b /c:"%KEYVAR%=" ".env" >> ".env.tmp"
 move /y ".env.tmp" ".env" >nul
-echo Key saved in .env
+echo Key saved in .env as %KEYVAR%
 :havekey
 
 rem --- Install libraries if this copy has none --------------------

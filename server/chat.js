@@ -42,7 +42,7 @@ export async function answer({ conversationId, question, docIds, send, signal })
     if (!conv.messages.length) store.remove('conversations', (c) => c.id === conv.id);
     throw e;
   }
-  if (result.stopReason === 'refusal') send('delta', '\n\n_The request was declined by the model safety system. Please rephrase._');
+  if (['refusal', 'content_filter', 'safety'].includes(result.stopReason)) send('delta', '\n\n_The request was declined by the model safety system. Please rephrase._');
 
   const assistantMsg = {
     id: crypto.randomUUID(), role: 'assistant', content: result.text,

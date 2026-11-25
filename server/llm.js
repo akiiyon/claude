@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { config } from './config.js';
 import { SYSTEM_PROMPT, LEARN_PROMPT, SUMMARY_PROMPT } from './prompts.js';
+import * as compat from './openai-compat.js';
 
 export const client = new Anthropic();
 
@@ -11,6 +12,9 @@ const supportsAdaptive = (model) => !/haiku|claude-3|sonnet-4-5|opus-4-5|opus-4-
  * resolves with { text, usage, stopReason, model }.
  */
 export async function streamAnswer(messages, { onText, signal } = {}) {
+  if (config.provider !== 'anthropic') {
+    return compat.streamChat({ model: config.chatModel, system: SYSTEM_PROMPT, messages, signal, onText });
+  }
   const params = {
     model: config.chatModel,
     max_tokens: 32000,
@@ -43,6 +47,7 @@ export async function streamAnswer(messages, { onText, signal } = {}) {
 }
 
 async function utility(system, content, maxTokens = 1024) {
+  if (config.provider !== 'anthropic') return compat.complete({ model: config.utilityModel, system, content });
   const msg = await client.messages.create({
     model: config.utilityModel,
     max_tokens: maxTokens,

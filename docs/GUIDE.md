@@ -149,7 +149,14 @@ Memories are indexed like any other chunk, so future questions retrieve them aut
 ### 3.13 Conversation memory and rolling summaries
 Within a single conversation, the last 6 exchanges (`HISTORY_TURNS`) are sent word for word. Older turns are compressed into a **rolling summary** of about 180 words by Haiku. This keeps long consultations coherent without the cost growing with every message.
 
-### 3.14 Safety net: refusal fallback
+### 3.14 Choosing the AI provider (Claude or free Gemini)
+The "answer" step can use different AI services. `server/config.js` picks one from `.env`:
+- **Anthropic Claude** (`ANTHROPIC_API_KEY`) is paid and gives the strongest engineering reasoning and citation discipline. It uses the official Anthropic SDK with prompt caching and adaptive thinking.
+- **Google Gemini** (`GEMINI_API_KEY`) has a free tier and works well for most questions. Arya talks to it through Google's *OpenAI-compatible* endpoint (`server/openai-compat.js`). That is a common request format that Groq, OpenRouter and a local Ollama also accept, so all of them work through the same code. `CHAT_EFFORT` is passed to Gemini as its reasoning effort.
+
+Retrieval, citations, learning and the UI are the same whichever provider you choose. On the free Gemini tier, mind the rate limits and Google's data-use terms for confidential documents.
+
+### 3.15 Safety net: refusal fallback
 Claude runs safety classifiers. Very occasionally a legitimate engineering question could be misclassified and declined. With `ENABLE_FALLBACKS=true`, the API automatically retries a declined request on a fallback model within the same call (the "server-side fallback" beta feature). If everything declines, the UI shows a polite message.
 
 ---
@@ -160,7 +167,7 @@ Claude runs safety classifiers. Very occasionally a legitimate engineering quest
 |---|---|---|
 | Runtime | **Node.js 20+** (JavaScript on the server) | One language for front and back end, excellent streaming support, and it was your preferred choice. |
 | Web framework | **Express 5** | The most widely used Node web framework. Simple routing with async error handling. |
-| LLM | **Claude Opus 5** via **@anthropic-ai/sdk** | Strong reasoning for engineering analysis. The official SDK handles streaming, retries and typed errors. |
+| LLM | **Claude Opus 5** via **@anthropic-ai/sdk**, or **Google Gemini** (free tier) via its OpenAI-compatible API | Claude: strongest reasoning, prompt caching. Gemini: free option. Switch with `PROVIDER` / keys in `.env`. |
 | Utility LLM | **Claude Haiku 4.5** | About 5× cheaper. Used only for background memory extraction and summaries. |
 | PDF text | **pdf-parse** (pdf.js) | Extracts text page by page, so we keep page numbers for citations. |
 | Word files | **mammoth** | Reliable text extraction from .docx. |
@@ -211,7 +218,8 @@ server/
   embeddings.js  Optional Voyage embeddings + cosine similarity
   knowledge.js   Documents, memories, hybrid retrieval and re-ranking
   prompts.js     Consultant system prompt, memory and summary prompts
-  llm.js         Claude calls: streaming answer, memory extraction, summaries
+  llm.js         Model calls: streaming answer, memory extraction, summaries
+  openai-compat.js  Gemini / Groq / OpenRouter / Ollama client (OpenAI-compatible API)
   chat.js        Orchestration: retrieve → answer → learn; feedback loop
   seed.js        Loads starter knowledge on first run
 public/          index.html, styles.css, app.js (UI), markdown.js (renderer)

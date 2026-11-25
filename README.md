@@ -13,9 +13,13 @@ A retrieval-augmented AI consultant for **Hydro-Mechanical works** in **HEP** an
 
 ```bash
 npm install
-cp .env.example .env        # add ANTHROPIC_API_KEY
+cp .env.example .env        # add GEMINI_API_KEY (free) or ANTHROPIC_API_KEY
 npm start                   # http://localhost:3000
 ```
+
+### Free option: Google Gemini
+
+Get a free key at https://aistudio.google.com/apikey and put it in `.env` as `GEMINI_API_KEY=...`. If no Anthropic key is present, Arya switches to Gemini automatically (or set `PROVIDER=gemini`). Defaults are `gemini-2.5-flash` for answers and `gemini-2.5-flash-lite` for background learning. If Google retires these, Arya picks the newest available Flash model on its own. Free-tier limits apply (requests per minute and per day). On the free tier Google may use prompts to improve its products, so check your company policy before uploading confidential documents. Groq, OpenRouter and a local Ollama also work through `PROVIDER=groq|openrouter|ollama`.
 
 ### Windows without admin rights
 
@@ -27,9 +31,10 @@ On first start, four curated starter notes are loaded (IS 4622, IS 11639, other 
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | — | Required |
-| `CHAT_MODEL` / `CHAT_EFFORT` | `claude-opus-5` / `medium` | Answering model and reasoning depth |
-| `UTILITY_MODEL` | `claude-haiku-4-5` | Cheap background model for memory extraction and summaries |
+| `PROVIDER` | auto | `anthropic`, `gemini`, `groq`, `openrouter`, `ollama`, `openai-compatible` |
+| `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | — | One is required (Gemini has a free tier) |
+| `CHAT_MODEL` / `CHAT_EFFORT` | provider default / `medium` | Answering model and reasoning depth |
+| `UTILITY_MODEL` | provider default | Cheap background model for memory extraction and summaries |
 | `ENABLE_FALLBACKS` | `true` | Server-side refusal fallback (Claude API only; set `false` for Bedrock/Vertex/proxies) |
 | `VOYAGE_API_KEY` | — | Optional; enables hybrid semantic + keyword search |
 | `TOP_K`, `MAX_CONTEXT_CHARS`, `HISTORY_TURNS` | 8, 14000, 6 | Token budget controls |
