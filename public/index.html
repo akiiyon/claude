@@ -3,13 +3,42 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Arya · HM Consultant</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%230f766e'/><text x='16' y='21' font-size='14' text-anchor='middle' fill='white' font-family='sans-serif'>A</text></svg>" />
+  <meta name="description" content="Arya — AI hydro-mechanical design consultant for HEP and PSP projects, grounded in IS codes and your design documents." />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Arya · HM Design Consultant</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Avatar template, cloned wherever Arya appears -->
+  <template id="avatarTpl">
+    <svg class="avatar" viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="xp-track" cx="60" cy="60" r="56" />
+      <circle class="xp-ring" cx="60" cy="60" r="56" pathLength="100" />
+      <circle class="think-ring" cx="60" cy="60" r="56" />
+      <g class="head">
+        <circle cx="60" cy="62" r="44" class="face" />
+        <path d="M22 60 C22 30 98 30 98 60 C94 44 80 36 60 36 C40 36 26 44 22 60Z" class="hair" />
+        <path d="M24 46 C26 22 94 22 96 46 Z" class="helmet" />
+        <rect x="18" y="42" width="84" height="8" rx="4" class="helmet-brim" />
+        <rect x="55" y="24" width="10" height="20" rx="3" class="helmet-ridge" />
+        <g class="eyes">
+          <ellipse cx="45" cy="66" rx="4.4" ry="5.2" class="eye" />
+          <ellipse cx="75" cy="66" rx="4.4" ry="5.2" class="eye" />
+          <circle cx="46.5" cy="64" r="1.4" class="glint" />
+          <circle cx="76.5" cy="64" r="1.4" class="glint" />
+        </g>
+        <path d="M38 56 Q45 52 52 56" class="brow" />
+        <path d="M68 56 Q75 52 82 56" class="brow" />
+        <circle cx="34" cy="78" r="5" class="cheek" />
+        <circle cx="86" cy="78" r="5" class="cheek" />
+        <path d="M48 84 Q60 93 72 84" class="mouth" />
+      </g>
+    </svg>
+  </template>
+
   <div class="app">
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Consultations">
       <div class="brand">
         <div class="brand-mark">A</div>
         <div>
@@ -17,130 +46,181 @@
           <div class="brand-sub">HM Design Consultant</div>
         </div>
       </div>
-      <button class="btn primary block" id="newChat">+ New consultation</button>
-      <div class="side-label">Consultations</div>
+      <button class="btn primary block" id="newChat" title="New consultation (Ctrl+K)">＋ New consultation</button>
+      <input class="input sm" id="convSearch" placeholder="Search consultations…" aria-label="Search consultations" />
       <nav class="conv-list" id="convList"></nav>
-      <div class="side-footer">
-        <button class="btn ghost block" id="openKb">Knowledge base <span class="pill" id="kbCount">0</span></button>
-        <div class="stats" id="stats"></div>
+
+      <button class="rank-card" id="openProgress" title="Arya's expertise and your achievements">
+        <div class="rank-top">
+          <span class="rank-level" id="rankLevel">Lv 1</span>
+          <span class="rank-title" id="rankTitle">Graduate Engineer</span>
+        </div>
+        <div class="bar"><i id="rankBar"></i></div>
+        <div class="rank-meta"><span id="rankXp">0 XP</span><span id="streakChip" class="chip-mini" hidden>🔥 0</span></div>
+      </button>
+      <div class="side-actions">
+        <button class="btn ghost" id="openKb">📚 Knowledge <span class="pill" id="kbCount">0</span></button>
+        <button class="icon-btn" id="themeToggle" title="Toggle light / dark" aria-label="Toggle theme">🌓</button>
       </div>
     </aside>
+    <div class="scrim" id="scrim" hidden></div>
 
     <main class="main">
       <header class="topbar">
-        <button class="icon-btn mobile-only" id="toggleSidebar" aria-label="Menu">☰</button>
-        <div class="avatar-wrap">
-          <svg class="avatar" id="avatar" viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="ring" cx="60" cy="60" r="56" />
-            <circle cx="60" cy="60" r="50" class="face-bg" />
-            <path d="M28 52 C30 26 90 26 92 52 C92 40 80 30 60 30 C40 30 28 40 28 52Z" class="hair" />
-            <path d="M34 36 L86 36 L82 30 L38 30Z" class="helmet" />
-            <rect x="30" y="28" width="60" height="9" rx="4" class="helmet" />
-            <g class="eyes">
-              <ellipse cx="46" cy="60" rx="4.2" ry="5" class="eye" />
-              <ellipse cx="74" cy="60" rx="4.2" ry="5" class="eye" />
-            </g>
-            <path d="M40 50 Q46 47 52 50" class="brow" />
-            <path d="M68 50 Q74 47 80 50" class="brow" />
-            <path d="M48 80 Q60 88 72 80" class="mouth" id="mouth" />
-          </svg>
-        </div>
+        <button class="icon-btn mobile-only" id="toggleSidebar" aria-label="Open menu">☰</button>
+        <div class="avatar-slot sm" data-avatar></div>
         <div class="who">
-          <div class="who-name">Arya</div>
-          <div class="who-status" id="status">Ready to consult · IS codes & project documents</div>
+          <div class="who-name">Arya <span class="who-rank" id="whoRank">Graduate Engineer</span></div>
+          <div class="who-status" id="status" aria-live="polite">Ready to consult</div>
         </div>
+        <span class="xp-float" id="xpFloat" aria-hidden="true"></span>
         <div class="top-actions">
-          <button class="icon-btn" id="voiceToggle" title="Read answers aloud" aria-pressed="false">🔈</button>
+          <button class="icon-btn" id="exportChat" title="Export consultation as Markdown" aria-label="Export">⤓</button>
+          <button class="icon-btn" id="voiceToggle" title="Read answers aloud" aria-pressed="false" aria-label="Read aloud">🔈</button>
         </div>
       </header>
 
+      <div class="banner" id="setupBanner" hidden></div>
+
       <section class="chat" id="chat">
         <div class="welcome" id="welcome">
-          <h1>Good to see you. What are we designing today?</h1>
-          <p>I advise on gates, hoists, trash racks, penstocks, liners and bifurcations for HEP and PSP projects, grounded in IS codes and your own design documents, and I cite the clauses I rely on.</p>
-          <div class="suggestions">
-            <button class="suggest">How do I fix the shell thickness of a surface penstock per IS 11639 Part 1?</button>
-            <button class="suggest">Checklist to review a fixed wheel intake gate design per IS 4622</button>
-            <button class="suggest">What changes in HM design for a PSP compared with a conventional HEP?</button>
-            <button class="suggest">How should trash racks be checked for vibration in a pumped storage intake?</button>
+          <div class="hero">
+            <div class="avatar-slot lg" data-avatar></div>
+            <div>
+              <h1 id="greeting">Good day.</h1>
+              <p class="lead">I'm <b>Arya</b>, your hydro-mechanical design consultant for HEP and PSP projects. I reason from IS codes and your own design documents, cite the clauses I rely on, and get sharper with every consultation.</p>
+            </div>
           </div>
+
+          <div class="quests card" id="questCard" hidden>
+            <div class="card-head"><h2>Getting started</h2><span class="muted" id="questCount"></span></div>
+            <ol id="questList"></ol>
+          </div>
+
+          <h2 class="section-title">Pick an area <span class="muted">— Arya's mastery grows as you add documents and consult</span></h2>
+          <div class="domains" id="domains"></div>
+          <div class="suggestions" id="suggestions"></div>
         </div>
-        <div id="messages"></div>
+        <div id="messages" aria-live="polite"></div>
       </section>
 
       <form class="composer" id="composer">
         <div class="scope" id="scope" hidden>
-          <span>Scoped to: <b id="scopeName"></b></span>
+          <span>📎 Answering only from: <b id="scopeName"></b></span>
           <button type="button" class="link" id="clearScope">clear</button>
         </div>
         <div class="composer-box">
-          <textarea id="input" rows="1" placeholder="Ask a design question, or paste inputs for a check…" maxlength="8000"></textarea>
+          <textarea id="input" rows="1" placeholder="Ask a design question, or paste inputs for a check…" maxlength="8000" aria-label="Your question"></textarea>
           <button class="btn primary" id="send" type="submit">Ask</button>
+          <button class="btn danger" id="stop" type="button" hidden>■ Stop</button>
         </div>
-        <div class="hint">Enter to send · Shift+Enter for new line · Answers are advisory; verify against the licensed code and contract specification.</div>
+        <div class="hint">Enter to send · Shift+Enter new line · / to focus · Ctrl+K new consultation · Advisory only: verify against the licensed code and contract specification.</div>
       </form>
     </main>
   </div>
 
-  <!-- Knowledge base drawer -->
-  <div class="drawer-backdrop" id="kbBackdrop" hidden></div>
+  <!-- Knowledge drawer -->
   <aside class="drawer" id="kb" hidden aria-label="Knowledge base">
     <div class="drawer-head">
-      <h2>Knowledge base</h2>
-      <button class="icon-btn" id="closeKb" aria-label="Close">✕</button>
+      <h2>📚 Knowledge base</h2>
+      <button class="icon-btn" data-close aria-label="Close">✕</button>
     </div>
-    <div class="tabs">
+    <div class="tabs" role="tablist">
       <button class="tab active" data-tab="docs">Documents</button>
       <button class="tab" data-tab="upload">Add documents</button>
       <button class="tab" data-tab="learned">Learned</button>
     </div>
-
     <div class="tab-panel" data-panel="docs">
-      <input class="search" id="docFilter" placeholder="Filter documents…" />
+      <input class="input" id="docFilter" placeholder="Filter by title, code, project…" />
       <div id="docList" class="list"></div>
     </div>
-
     <div class="tab-panel" data-panel="upload" hidden>
       <form id="uploadForm" class="form">
         <label class="drop" id="drop">
           <input type="file" id="files" name="files" multiple accept=".pdf,.docx,.txt,.md,.csv" />
-          <span><b>Drop files</b> or click to browse<br /><small>PDF, DOCX, TXT, MD · up to 50 MB each</small></span>
+          <span class="drop-icon">⬆</span>
+          <span><b>Drop files here</b> or click to browse<br /><small>PDF, DOCX, TXT, MD · up to 50 MB each · +60 XP per document</small></span>
         </label>
         <div id="fileNames" class="file-names"></div>
         <label>Document type
-          <select name="type">
+          <select name="type" class="input">
             <option value="code">IS / international code</option>
-            <option value="design" selected>Design document (DBR, calculation, drawing notes, spec)</option>
+            <option value="design" selected>Design document (DBR, calculation, spec, drawing notes)</option>
             <option value="note">Note / reference</option>
           </select>
         </label>
-        <label>Project <input name="project" placeholder="e.g. ABC PSP 1200 MW" /></label>
-        <label>Component
-          <select name="component">
-            <option value="">—</option>
-            <option>Intake gate</option><option>Draft tube gate</option><option>Spillway radial gate</option>
-            <option>Vertical lift gate</option><option>Stoplog</option><option>Trash rack</option><option>Hoist</option>
-            <option>Penstock / pressure shaft</option><option>Steel liner</option><option>Bifurcation / manifold</option>
-            <option>Embedded parts</option><option>Gantry crane</option><option>Other</option>
-          </select>
-        </label>
-        <label>Title (optional, single file) <input name="title" placeholder="Defaults to file name" /></label>
+        <div class="row">
+          <label>Project <input name="project" class="input" placeholder="e.g. ABC PSP 1200 MW" /></label>
+          <label>Component
+            <select name="component" class="input">
+              <option value="">—</option>
+              <option>Intake gate</option><option>Draft tube gate</option><option>Spillway radial gate</option>
+              <option>Vertical lift gate</option><option>Stoplog</option><option>Trash rack</option><option>Hoist</option>
+              <option>Penstock / pressure shaft</option><option>Steel liner</option><option>Bifurcation / manifold</option>
+              <option>Embedded parts</option><option>Gantry crane</option><option>Other</option>
+            </select>
+          </label>
+        </div>
+        <label>Title (optional, single file) <input name="title" class="input" placeholder="Defaults to the file name" /></label>
         <button class="btn primary block" type="submit" id="uploadBtn">Upload & index</button>
         <div id="uploadResult" class="upload-result"></div>
       </form>
     </div>
-
     <div class="tab-panel" data-panel="learned" hidden>
-      <p class="muted">Arya learns project facts, your preferences and corrections from conversations, and keeps answers you mark 👍. Review and prune anything wrong.</p>
+      <p class="muted">Arya picks up project facts, your preferences and corrections from conversations, and keeps answers you rate 👍. Review and prune anything that's wrong.</p>
       <form id="teachForm" class="teach">
-        <input id="teachText" placeholder="Teach a fact, e.g. “ABC PSP upper intake gates are 5.5 m × 7.0 m, design head 62 m”" />
-        <button class="btn primary">Add</button>
+        <input id="teachText" class="input" placeholder="Teach a fact, e.g. “ABC PSP intake gates are 5.5 × 7.0 m, design head 62 m”" />
+        <button class="btn primary">Teach</button>
       </form>
       <div id="memList" class="list"></div>
     </div>
   </aside>
 
-  <div class="toast" id="toast" hidden></div>
+  <!-- Progress drawer -->
+  <aside class="drawer" id="progress" hidden aria-label="Progress">
+    <div class="drawer-head">
+      <h2>🏆 Progress</h2>
+      <button class="icon-btn" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="expertise">Arya's expertise</button>
+      <button class="tab" data-tab="badges">Your badges</button>
+    </div>
+    <div class="tab-panel" data-panel="expertise">
+      <div class="level-card">
+        <div class="avatar-slot md" data-avatar></div>
+        <div class="level-info">
+          <div class="level-num" id="pLevel">Level 1</div>
+          <div class="level-rank" id="pRank">Graduate Engineer</div>
+          <div class="bar lg"><i id="pBar"></i></div>
+          <div class="muted" id="pXp"></div>
+        </div>
+      </div>
+      <p class="muted">Arya earns XP from documents you add (+60), passages indexed (+2), things learned (+15), validated answers (+30) and each consultation (+10).</p>
+      <div id="pDomains" class="mastery-list"></div>
+    </div>
+    <div class="tab-panel" data-panel="badges" hidden>
+      <div class="stat-row" id="pStats"></div>
+      <div class="badges" id="pBadges"></div>
+    </div>
+  </aside>
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <dialog id="dialog">
+    <form method="dialog" class="dialog-body">
+      <h3 id="dlgTitle"></h3>
+      <p id="dlgMsg" class="muted"></p>
+      <textarea id="dlgInput" class="input" rows="3"></textarea>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn">Cancel</button>
+        <button value="ok" class="btn primary" id="dlgOk">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
   <script src="markdown.js"></script>
   <script src="app.js"></script>
 </body>

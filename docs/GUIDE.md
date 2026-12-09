@@ -156,7 +156,10 @@ The "answer" step can use different AI services. `server/config.js` picks one fr
 
 Retrieval, citations, learning and the UI are the same whichever provider you choose. On the free Gemini tier, mind the rate limits and Google's data-use terms for confidential documents.
 
-### 3.15 Safety net: refusal fallback
+### 3.15 Progress and achievements (light gamification)
+To make the growth visible, Arya earns **XP** from documents (+60), indexed passages (+2), learned notes (+15), validated answers (+30) and consultations (+10). It rises through engineering ranks: Graduate Engineer → Assistant → Design → Senior Design → Lead Engineer → Principal → Chief Consultant → Distinguished Expert. Six HM areas (gates, penstocks, bifurcations, trash racks, hoists, PSP) show a **mastery** level from Unexplored to Authority. You earn **badges** (first consultation, 3-day streak, Code Curator…) and complete **getting-started quests**. None of this is stored separately: `server/progress.js` computes it from existing data every time, so it can never get out of sync.
+
+### 3.16 Safety net: refusal fallback
 Claude runs safety classifiers. Very occasionally a legitimate engineering question could be misclassified and declined. With `ENABLE_FALLBACKS=true`, the API automatically retries a declined request on a fallback model within the same call (the "server-side fallback" beta feature). If everything declines, the UI shows a polite message.
 
 ---
@@ -209,7 +212,9 @@ Claude runs safety classifiers. Very occasionally a legitimate engineering quest
 
 ```
 server/
-  index.js       HTTP API, SSE streaming, auth, rate limiting, startup
+  index.js       Startup: builds the index, seeds starter notes, starts the server
+  app.js         HTTP API, SSE streaming, auth, rate limiting, security headers
+  progress.js    Gamification: Arya's XP/rank, domain mastery, badges, quests (derived from data)
   config.js      All settings (read from .env)
   store.js       JSON persistence with debounced atomic writes
   ingest.js      PDF / DOCX / TXT → pages of text

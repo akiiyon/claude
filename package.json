@@ -1,6 +1,6 @@
 {
   "name": "hm-consultant-rag",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "RAG-based engineering consultant for Hydro-Mechanical (HM) works in Hydro Electric (HEP) and Pumped Storage (PSP) projects, grounded in IS codes and project design documents.",
   "main": "server/index.js",
   "type": "module",

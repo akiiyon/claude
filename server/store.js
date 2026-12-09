@@ -62,8 +62,13 @@ class Store {
   flush(c) {
     const file = path.join(this.dir, `${c}.json`);
     const tmp = `${file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(this.data[c]));
-    fs.renameSync(tmp, file);
+    try {
+      fs.mkdirSync(this.dir, { recursive: true });
+      fs.writeFileSync(tmp, JSON.stringify(this.data[c]));
+      fs.renameSync(tmp, file);
+    } catch (e) {
+      console.error(`Could not save ${c}: ${e.message}`);
+    }
   }
 
   flushAll() {
