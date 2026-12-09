@@ -17,7 +17,7 @@ function authCard(main, { title, intro, fields, submitLabel, onSubmit }) {
       submit.disabled = false;
     }
   });
-  mount(main, h('div', { class: 'auth card' }, h('h1', {}, title), h('p', { class: 'muted' }, intro), form));
+  mount(main, h('div', { class: 'auth panel panel-pad' }, h('h1', {}, title), h('p', { class: 'muted' }, intro), form));
   form.querySelector('input').focus();
 }
 

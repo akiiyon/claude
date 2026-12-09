@@ -5,7 +5,6 @@ export function h(tag, props = {}, ...children) {
   for (const [k, v] of Object.entries(props || {})) {
     if (v === undefined || v === null || v === false) continue;
     if (k === 'class') el.className = v;
-    else if (k === 'text') el.textContent = v;
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
     else if (k === 'value') el.value = v;
     else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'required' || k === 'hidden') el[k] = Boolean(v);
@@ -38,9 +37,18 @@ export function fmtDate(s) {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
+export function fmtShort(s) {
+  const d = parse(s);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
 export function fmtDay(s) {
   const d = parse(s);
   return `${DAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+export function weekdayShort(s) {
+  return DAYS[parse(s).getUTCDay()];
 }
 
 export function fmtDateTime(sqlUtc) {
@@ -59,54 +67,67 @@ export function daysBetween(from, to) {
   return Math.round((parse(to) - parse(from)) / 86_400_000);
 }
 
-// "due today", "in 3 days", "5 days late"
-export function deadlineText(deadline, today) {
-  if (!deadline) return '';
+// Deadline as a short phrase with a colour: "Due 27 Nov · in 9 days", "8 days late".
+export function due(deadline, today, done = false) {
+  if (!deadline) return null;
+  if (done) return h('span', { class: 'faint' }, fmtShort(deadline));
   const n = daysBetween(today, deadline);
-  if (n === 0) return 'due today';
-  if (n === 1) return 'tomorrow';
-  if (n > 1) return `in ${n} days`;
-  return n === -1 ? '1 day late' : `${-n} days late`;
+  const when = n === 0 ? 'due today' : n === 1 ? 'due tomorrow' : n > 1 ? `in ${n} days` : n === -1 ? '1 day late' : `${-n} days late`;
+  const cls = n < 0 ? 'bad' : n <= 7 ? 'warn' : '';
+  return h('span', { class: cls, title: fmtDate(deadline) }, n < 0 ? when : `${fmtShort(deadline)} · ${when}`);
 }
 
-export function deadlineCell(deadline, today, done) {
-  if (!deadline) return h('span', { class: 'muted' }, '—');
-  const n = daysBetween(today, deadline);
-  const cls = done ? 'muted' : n < 0 ? 'pill pill-bad' : n <= 7 ? 'pill pill-warn' : 'muted';
-  return h('span', {}, fmtDate(deadline), ' ', h('span', { class: `small ${cls}` }, done ? '' : deadlineText(deadline, today)));
+// Previous / day label (opens a calendar) / next.
+export function dateNav(base, date, today) {
+  const picker = h('input', { type: 'date', value: date, class: 'date-picker', tabindex: '-1', 'aria-label': 'Pick a day' });
+  picker.addEventListener('change', () => { if (picker.value) location.hash = `${base}/${picker.value}`; });
+  const label = h('button', {
+    type: 'button', class: 'date-label', title: 'Pick a day',
+    onclick: () => {
+      try { picker.showPicker(); } catch { picker.classList.add('show'); picker.focus(); }
+    },
+  }, date === today ? 'Today' : fmtDay(date));
+  return h('div', { class: 'date-nav' },
+    h('a', { class: 'icon-btn', href: `${base}/${addDays(date, -1)}`, 'aria-label': 'Previous day', title: 'Previous day' }, '‹'),
+    label,
+    h('a', { class: 'icon-btn', href: `${base}/${addDays(date, 1)}`, 'aria-label': 'Next day', title: 'Next day' }, '›'),
+    picker,
+    date !== today ? h('a', { class: 'btn-link small', href: base }, 'Back to today') : null);
 }
 
-// ---------------------------------------------------------------- status pills
-const STATUS_KIND = {
+// ---------------------------------------------------------------- status
+const STATUS_TONE = {
   'Not started': '', 'In progress': 'accent', 'On hold': 'warn', 'Under review': 'accent', Completed: 'ok', Done: 'ok',
   'In preparation': '', Submitted: 'accent', Approved: 'ok', 'Approved with comments': 'ok',
-  'Revise & resubmit': 'warn', Rejected: 'bad', High: 'bad', Medium: 'warn', Low: '',
+  'Revise & resubmit': 'warn', Rejected: 'bad',
 };
 
-export function pill(text, kind) {
-  const k = kind ?? STATUS_KIND[text] ?? '';
-  return h('span', { class: `pill${k ? ` pill-${k}` : ''}` }, text);
+export function status(text) {
+  return h('span', { class: 'status' }, h('span', { class: `dot ${STATUS_TONE[text] ?? ''}`.trim() }), text);
 }
 
 export function progress(done, total) {
   const pct = total ? Math.round((100 * done) / total) : 0;
-  const bar = h('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i'));
+  const bar = h('span', { class: 'bar', role: 'img', 'aria-label': `${done} of ${total} done` }, h('i'));
   bar.firstChild.style.width = `${pct}%`;
   return bar;
+}
+
+export function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 }
 
 // ---------------------------------------------------------------- toasts
 export function toast(message, isError = false) {
   const t = h('div', { class: `toast${isError ? ' is-error' : ''}`, role: isError ? 'alert' : 'status' }, message);
   document.getElementById('toasts').append(t);
-  setTimeout(() => t.remove(), isError ? 6000 : 3000);
+  setTimeout(() => t.remove(), isError ? 6000 : 2500);
 }
 
 // ---------------------------------------------------------------- forms in a dialog
-
-// fields: [{name, label, type: text|textarea|date|select|password|email|checkbox, options:[[value,label]], required, full, value, placeholder, hint}]
 let fieldSeq = 0;
 
+// fields: [{name, label, type: text|textarea|date|select|password|email|checkbox, options:[[value,label]], required, full, value, placeholder, hint}]
 export function buildFields(fields, values = {}) {
   return fields.map((f) => {
     const value = values[f.name] ?? f.value ?? '';
@@ -129,7 +150,7 @@ export function buildFields(fields, values = {}) {
       });
     }
     return h('div', { class: `field${f.full ? ' full' : ''}` }, h('label', { for: id }, f.label), control,
-      f.hint ? h('small', { class: 'muted', id: hintId }, f.hint) : null);
+      f.hint ? h('small', { class: 'faint', id: hintId }, f.hint) : null);
   });
 }
 
@@ -144,17 +165,30 @@ export function readForm(form, fields) {
 }
 
 // Opens a dialog with a form. onSubmit(values) may throw; its message is shown in the dialog.
-export function formDialog({ title, intro, fields, values, submitLabel = 'Save', danger, onSubmit }) {
+// remove: {label, confirm, onClick} adds a delete button that asks once before acting.
+export function formDialog({ title, intro, fields, values, submitLabel = 'Save', danger, onSubmit, remove }) {
   return new Promise((resolve) => {
     const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
     const submit = h('button', { type: 'submit', class: `btn ${danger ? 'btn-danger' : 'btn-primary'}` }, submitLabel);
     const cancel = h('button', { type: 'button', class: 'btn' }, 'Cancel');
-    const form = h('form', { method: 'dialog', novalidate: false },
+    const showError = (err) => { error.textContent = err.message; error.hidden = false; };
+    let removeBtn = null;
+    if (remove) {
+      let armed = false;
+      removeBtn = h('button', {
+        type: 'button', class: 'btn-link danger',
+        onclick: async () => {
+          if (!armed) { armed = true; removeBtn.textContent = remove.confirm || 'Click again to delete'; return; }
+          try { await remove.onClick(); close('removed'); } catch (err) { showError(err); }
+        },
+      }, remove.label || 'Delete');
+    }
+    const form = h('form', { method: 'dialog' },
       h('h2', {}, title),
       intro ? h('p', { class: 'muted' }, intro) : null,
       fields?.length ? h('div', { class: 'form-grid' }, buildFields(fields, values)) : null,
       error,
-      h('div', { class: 'modal-actions' }, cancel, submit));
+      h('div', { class: 'modal-actions' }, removeBtn, h('span', { class: 'spacer' }), cancel, submit));
     const dialog = h('dialog', { class: 'modal' }, form);
     const close = (result) => { dialog.close(); dialog.remove(); resolve(result); };
     cancel.addEventListener('click', () => close(null));
@@ -167,8 +201,7 @@ export function formDialog({ title, intro, fields, values, submitLabel = 'Save',
         const result = await onSubmit(readForm(form, fields || []));
         close(result ?? true);
       } catch (err) {
-        error.textContent = err.message;
-        error.hidden = false;
+        showError(err);
         submit.disabled = false;
       }
     });
@@ -181,8 +214,4 @@ export function formDialog({ title, intro, fields, values, submitLabel = 'Save',
 
 export function confirmDialog(title, intro, submitLabel = 'Delete') {
   return formDialog({ title, intro, fields: [], submitLabel, danger: true, onSubmit: () => true });
-}
-
-export function emptyRow(colspan, text) {
-  return h('tr', {}, h('td', { colspan, class: 'empty' }, text));
 }

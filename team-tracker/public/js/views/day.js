@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { addDays, fmtDay, formDialog, h, mount, toast } from '../ui.js';
+import { addDays, dateNav, fmtDay, formDialog, h, mount, toast } from '../ui.js';
 
 // ISO weekday: 1 = Monday ... 7 = Sunday
 const weekday = (s) => new Date(`${s}T00:00:00Z`).getUTCDay() || 7;
@@ -10,22 +10,23 @@ export function nextWorkday(s, workDays) {
   return d;
 }
 
-// Prev / date picker / next / Today, linking to base + '/' + date.
-export function dayNav(base, date, today) {
-  const picker = h('input', { type: 'date', value: date, 'aria-label': 'Pick a day' });
-  picker.addEventListener('change', () => { if (picker.value) location.hash = `${base}/${picker.value}`; });
-  return h('div', { class: 'day-nav' },
-    h('a', { class: 'btn', href: `${base}/${addDays(date, -1)}`, 'aria-label': 'Previous day' }, '‹'),
-    picker,
-    h('a', { class: 'btn', href: `${base}/${addDays(date, 1)}`, 'aria-label': 'Next day' }, '›'),
-    date !== today ? h('a', { class: 'btn', href: base }, 'Today') : null);
+const ORDER = { open: 0, done: 1, carried: 2 };
+export const sortTasks = (tasks) => [...tasks].sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.id - b.id);
+
+// One line under a task: its project and, if it keeps moving, how often.
+export function taskSub(t) {
+  const bits = [];
+  if (t.project_code) bits.push(h('a', { class: 'tag', href: `#/projects/${t.project_id}`, title: t.project_name }, t.project_code));
+  if (t.status === 'carried') bits.push('moved to the next day');
+  else if (t.carry_count) bits.push(`moved ${t.carry_count === 1 ? 'once' : `${t.carry_count} times`}`);
+  if (!bits.length) return null;
+  return h('div', { class: 'row-sub' }, bits.flatMap((b, i) => (i ? [' · ', b] : [b])));
 }
 
-export function taskMeta(t) {
-  return h('div', { class: 'task-meta' },
-    t.project_code ? h('a', { class: 'tag', href: `#/projects/${t.project_id}`, title: t.project_name }, t.project_code) : null,
-    t.carry_count ? h('span', {}, `carried in${t.carry_count > 1 ? ` (${t.carry_count} times)` : ''}`) : null,
-    t.status === 'carried' ? h('span', {}, 'carried forward') : null);
+export function doneSummary(c) {
+  const planned = c.total - c.carried;
+  if (!c.total) return 'Nothing planned yet';
+  return `${c.done} of ${planned} done${c.carried ? `, ${c.carried} moved on` : ''}`;
 }
 
 export async function renderDay(main, app, dateParam) {
@@ -48,107 +49,96 @@ export async function renderDay(main, app, dateParam) {
     }
   };
   const carryTo = date < today ? today : nextWorkday(date, app.session.workDays);
-  const isPast = date < today;
   const canAdd = date >= today;
+  const c = day.counts;
 
-  // ---------------------------------------------------------------- add form
+  // ---------------------------------------------------------------- add a task
   let addForm = null;
   if (canAdd) {
-    const title = h('input', { type: 'text', name: 'title', maxlength: 300, required: true, placeholder: 'What will you do?', 'aria-label': 'Task' });
-    const project = h('select', { name: 'project_id', 'aria-label': 'Project' },
-      projectOptions.map(([v, l]) => h('option', { value: v }, l)));
-    addForm = h('form', { class: 'add-task' }, title, project, h('button', { type: 'submit', class: 'btn btn-primary' }, 'Add task'));
+    const title = h('input', { type: 'text', name: 'title', maxlength: 300, required: true, placeholder: date === today ? 'Add a task for today' : `Add a task for ${fmtDay(date)}`, 'aria-label': 'Task' });
+    const project = h('select', { name: 'project_id', 'aria-label': 'Project' }, projectOptions.map(([v, l]) => h('option', { value: v }, l)));
+    const projectBox = h('div', { class: 'add-extra', hidden: true }, project);
+    const toggle = h('button', {
+      type: 'button', class: 'btn-link small',
+      onclick: () => { projectBox.hidden = !projectBox.hidden; toggle.hidden = true; project.focus(); },
+    }, '+ Link to a project');
+    addForm = h('form', { class: 'panel-pad' },
+      h('div', { class: 'add-task' }, title, h('button', { type: 'submit', class: 'btn btn-primary' }, 'Add')),
+      projects.length ? h('div', {}, toggle, projectBox) : null);
     addForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!title.value.trim()) return;
       try {
         await api.post('/tasks', { title: title.value, project_id: project.value || null, date });
-        const keep = project.value;
         await refresh();
-        const again = main.querySelector('.add-task');
-        again.elements.project_id.value = keep;
-        again.elements.title.focus();
+        main.querySelector('input[name="title"]')?.focus();
       } catch (err) {
         toast(err.message, true);
       }
     });
   }
 
-  // ---------------------------------------------------------------- task rows
+  // ---------------------------------------------------------------- one task
   const editTask = (t) => formDialog({
-    title: 'Edit task',
+    title: 'Task',
     fields: [
       { name: 'title', label: 'Task', required: true, max: 300, full: true },
       { name: 'project_id', label: 'Project', type: 'select', options: projectOptions, full: true },
     ],
     values: { title: t.title, project_id: t.project_id ?? '' },
     onSubmit: (v) => api.patch(`/tasks/${t.id}`, { title: v.title, project_id: v.project_id || null }),
-  }).then((ok) => ok && refresh());
+    remove: { label: 'Delete task', confirm: 'Click again to delete', onClick: () => api.del(`/tasks/${t.id}`) },
+  }).then((r) => r && refresh());
 
   const row = (t) => {
     const carried = t.status === 'carried';
-    const left = carried
-      ? h('span', { class: 'state-icon state-carried', title: 'Carried forward', 'aria-label': 'Carried forward' }, '→')
-      : h('input', {
-        type: 'checkbox', checked: t.status === 'done', 'aria-label': `Mark "${t.title}" as done`,
-        onchange: (e) => act(() => api.patch(`/tasks/${t.id}`, { status: e.target.checked ? 'done' : 'open' })),
-      });
-    const actions = carried ? [] : [
-      t.status === 'open' ? h('button', {
-        type: 'button', class: 'btn btn-small', title: `Move to ${fmtDay(carryTo)}`,
-        onclick: () => act(() => api.post(`/tasks/${t.id}/carry`), (r) => `Carried to ${fmtDay(r.to)}`),
-      }, 'Carry forward') : null,
-      h('button', { type: 'button', class: 'icon-btn', title: 'Edit', 'aria-label': `Edit "${t.title}"`, onclick: () => editTask(t) }, 'Edit'),
-      h('button', {
-        type: 'button', class: 'icon-btn', title: 'Delete', 'aria-label': `Delete "${t.title}"`,
-        onclick: () => act(() => api.del(`/tasks/${t.id}`), 'Task deleted'),
-      }, 'Delete'),
-    ];
-    return h('li', { class: `task is-${t.status}` },
-      left,
-      h('div', {}, h('div', { class: 'task-title' }, t.title), taskMeta(t)),
-      h('div', { class: 'task-actions' }, actions));
+    return h('li', {}, h('div', { class: `row task is-${t.status}` },
+      carried
+        ? h('span', { class: 'state faint', title: 'Moved to the next day', 'aria-label': 'Moved to the next day' }, '→')
+        : h('input', {
+          type: 'checkbox', checked: t.status === 'done', 'aria-label': `Done: ${t.title}`,
+          onchange: (e) => act(() => api.patch(`/tasks/${t.id}`, { status: e.target.checked ? 'done' : 'open' })),
+        }),
+      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, t.title), taskSub(t)),
+      carried ? null : h('div', { class: 'row-side' },
+        t.status === 'open' ? h('button', {
+          type: 'button', class: 'icon-btn', title: `Move to ${fmtDay(carryTo)}`, 'aria-label': `Move "${t.title}" to ${fmtDay(carryTo)}`,
+          onclick: () => act(() => api.post(`/tasks/${t.id}/carry`), (r) => `Moved to ${fmtDay(r.to)}`),
+        }, '→') : null,
+        h('button', { type: 'button', class: 'icon-btn', title: 'Edit or delete', 'aria-label': `Edit "${t.title}"`, onclick: () => editTask(t) }, '⋯'))));
   };
 
-  const c = day.counts;
-  const summary = c.total
-    ? `${c.total} ${c.total === 1 ? 'task' : 'tasks'} · ${c.done} done · ${c.open} open${c.carried ? ` · ${c.carried} carried forward` : ''}`
-    : '';
-
-  const endOfDay = c.open && !isPast ? h('div', { class: 'end-day' },
-    h('p', { class: 'muted' }, `${c.open} still open. At the end of the day, tick what you finished and carry the rest to ${fmtDay(carryTo)}.`),
-    h('button', {
-      type: 'button', class: 'btn btn-primary',
-      onclick: () => act(() => api.post('/tasks/close-day', { date }), (r) => `Day closed. ${r.carried} carried to ${fmtDay(r.to)}.`),
-    }, 'Close the day')) : null;
-
-  const pastNote = isPast && c.open ? h('div', { class: 'end-day' },
-    h('p', { class: 'muted' }, `${c.open} ${c.open === 1 ? 'task was' : 'tasks were'} left open on this day.`),
-    h('button', {
-      type: 'button', class: 'btn',
-      onclick: () => act(() => api.post('/tasks/close-day', { date }), (r) => `${r.carried} carried to today.`),
-    }, 'Carry them to today')) : null;
+  // ---------------------------------------------------------------- end of day
+  let foot = null;
+  if (c.open && date <= today) {
+    const label = date === today ? 'Close the day' : 'Move open tasks to today';
+    foot = h('div', { class: 'day-foot' },
+      h('span', { class: 'small faint' }, `${c.open} open ${c.open === 1 ? 'task moves' : 'tasks move'} to ${date === today ? fmtDay(carryTo) : 'today'}`),
+      h('button', {
+        type: 'button', class: 'btn',
+        onclick: () => act(() => api.post('/tasks/close-day', { date }), (r) => `Done for the day. ${r.carried} moved to ${fmtDay(r.to)}.`),
+      }, label));
+  }
 
   mount(main,
-    h('div', { class: 'page-head' },
-      h('div', {}, h('h1', {}, 'My day'), h('p', { class: 'sub' }, `${fmtDay(date)}${date === today ? ' · today' : ''}`)),
-      dayNav('#/day', date, today)),
+    h('div', { class: 'head' },
+      h('div', {}, h('h1', {}, 'My day'), h('p', { class: 'sub' }, `${date === today ? '' : `${fmtDay(date)} · `}${doneSummary(c)}`)),
+      dateNav('#/day', date, today)),
 
-    unfinished.length ? h('div', { class: 'banner banner-warn' },
-      h('span', {}, `${unfinished.length} unfinished ${unfinished.length === 1 ? 'task' : 'tasks'} from earlier days (${[...new Set(unfinished.map((t) => fmtDay(t.task_date)))].join(', ')}).`),
+    unfinished.length ? h('div', { class: 'note' },
+      h('span', {}, `${unfinished.length} ${unfinished.length === 1 ? 'task' : 'tasks'} left open on an earlier day.`),
       h('button', {
-        type: 'button', class: 'btn btn-primary',
+        type: 'button', class: 'btn',
         onclick: () => act(() => api.post('/tasks/rollover'), (r) => `${r.carried} brought to today.`),
-      }, 'Bring them to today')) : null,
+      }, 'Bring to today')) : null,
 
-    h('section', { class: 'card' },
+    h('div', { class: 'panel' },
       addForm,
-      summary ? h('p', { class: 'small muted' }, summary) : null,
       day.tasks.length
-        ? h('ul', { class: 'tasks' }, day.tasks.map(row))
-        : h('p', { class: 'empty' }, canAdd ? 'No tasks yet. Add what you plan to do.' : 'No tasks on this day.'),
-      endOfDay,
-      pastNote));
+        ? h('ul', { class: `rows${addForm ? ' with-top' : ''}` }, sortTasks(day.tasks).map(row))
+        : (addForm ? null : h('p', { class: 'empty' }, 'No tasks on this day.'))),
+
+    foot);
 
   if (addForm && !unfinished.length) addForm.elements.title.focus({ preventScroll: true });
 }

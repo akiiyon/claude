@@ -1,9 +1,9 @@
 import { api } from './api.js';
 import { h, mount, toast } from './ui.js';
 import { renderSetup, renderLogin } from './views/auth.js';
-import { renderHome } from './views/home.js';
 import { renderDay } from './views/day.js';
 import { renderTeam } from './views/team.js';
+import { renderPerson } from './views/person.js';
 import { renderProjects } from './views/projects.js';
 import { renderProject } from './views/project.js';
 import { renderPeople } from './views/people.js';
@@ -34,12 +34,13 @@ export const app = {
 };
 
 const routes = [
-  [/^#?\/?$/, 'home', () => renderHome(main, app)],
+  [/^#?\/?$/, 'day', () => renderDay(main, app)],
   [/^#\/day(?:\/(\d{4}-\d{2}-\d{2}))?$/, 'day', (m) => renderDay(main, app, m[1])],
   [/^#\/team(?:\/(\d{4}-\d{2}-\d{2}))?$/, 'team', (m) => renderTeam(main, app, m[1])],
+  [/^#\/people\/(\d+)(?:\/(\d{4}-\d{2}-\d{2}))?$/, 'team', (m) => renderPerson(main, app, Number(m[1]), m[2])],
   [/^#\/projects$/, 'projects', () => renderProjects(main, app)],
   [/^#\/projects\/(\d+)$/, 'projects', (m) => renderProject(main, app, Number(m[1]))],
-  [/^#\/people$/, 'people', () => renderPeople(main, app)],
+  [/^#\/people$/, 'account', () => renderPeople(main, app)],
   [/^#\/account$/, 'account', () => renderAccount(main, app)],
 ];
 
@@ -47,7 +48,6 @@ function showChrome(signedIn) {
   topbar.hidden = !signedIn;
   if (!signedIn) return;
   document.getElementById('me-name').textContent = app.me.name;
-  document.getElementById('nav-people').hidden = !app.isAdmin();
 }
 
 async function route() {
@@ -62,7 +62,7 @@ async function route() {
     const match = routes.find(([re]) => re.test(hash));
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === (match?.[1] ?? '')));
     if (!match) {
-      mount(main, h('div', { class: 'card' }, h('h1', {}, 'Page not found'), h('a', { href: '#/' }, 'Go to Home')));
+      mount(main, h('div', { class: 'panel panel-pad' }, h('h1', {}, 'Page not found'), h('a', { href: '#/' }, 'Go to My day')));
       return;
     }
     if (!app.users.length) await app.loadUsers();
@@ -70,7 +70,7 @@ async function route() {
     main.focus({ preventScroll: true });
   } catch (err) {
     if (err.status === 401) return;
-    mount(main, h('div', { class: 'card' }, h('h1', {}, 'Could not load this page'), h('p', { class: 'muted' }, err.message)));
+    mount(main, h('div', { class: 'panel panel-pad' }, h('h1', {}, 'Could not load this page'), h('p', { class: 'muted' }, err.message)));
   }
 }
 

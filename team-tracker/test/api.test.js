@@ -194,17 +194,19 @@ describe('daily tasks', () => {
     assert.equal(asha.tasks[0].title, 'Review DBR');
   });
 
-  test('home summary', async () => {
+  test('person page: open parts and the last 7 working days', async () => {
     const users = (await admin.get('/api/users')).body;
     const raviId = users.find((u) => u.name === 'Ravi Iyer').id;
     const pid = (await admin.post('/api/projects', { code: 'HEP02', name: 'Silver Valley', deadline: '2026-11-30' })).body.id;
-    await admin.post('/api/projects', { code: 'OLD', name: 'Late one', deadline: '2026-11-01' });
     await admin.post(`/api/projects/${pid}/assignments`, { user_id: raviId, part: 'Radial gate' });
-    const s = (await ravi.get('/api/summary')).body;
-    assert.equal(s.today, '2026-11-24');
-    assert.deepEqual(s.projects.dueSoon.map((p) => p.code), ['HEP02']);
-    assert.deepEqual(s.projects.overdue.map((p) => p.code), ['OLD']);
-    assert.equal(s.myParts.length, 1);
-    assert.equal(s.myParts[0].part, 'Radial gate');
+    await admin.post(`/api/projects/${pid}/assignments`, { user_id: raviId, part: 'Hoist', status: 'Done' });
+    const p = (await admin.get(`/api/people/${raviId}`)).body;
+    assert.equal(p.user.name, 'Ravi Iyer');
+    assert.deepEqual(p.parts.map((a) => a.part), ['Radial gate'], 'done parts are left out');
+    assert.equal(p.week.length, 7);
+    assert.equal(p.week.at(-1).date, '2026-11-24');
+    assert.ok(!p.week.some((d) => d.date === '2026-11-22'), 'Sunday is not a working day');
+    assert.ok(p.week.at(-1).total > 0);
+    assert.equal((await admin.get('/api/people/9999')).status, 404);
   });
 });

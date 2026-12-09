@@ -1,5 +1,5 @@
 import { tx } from '../db.js';
-import { addDays, isIsoDate, nextWorkday } from '../dates.js';
+import { addDays, isIsoDate, isoWeekday, nextWorkday } from '../dates.js';
 import { InputError, pick, requireId } from '../validate.js';
 
 const TASK_RULES = {
@@ -154,33 +154,28 @@ export default function taskRoutes(r, { db, config, today }) {
     });
   });
 
-  // ---------------------------------------------------------------- home summary
+  // ---------------------------------------------------------------- one person
 
-  r.get('/summary', (req, res) => {
-    const day = today();
-    const soon = addDays(day, 14);
-    const mine = db.prepare('SELECT status FROM tasks WHERE user_id = ? AND task_date = ?').all(req.user.id, day);
-    const team = db.prepare('SELECT user_id, status FROM tasks t JOIN users u ON u.id = t.user_id WHERE t.task_date = ? AND u.active = 1').all(day);
-    const people = db.prepare('SELECT COUNT(*) AS n FROM users WHERE active = 1').get().n;
-    const projectCols = `p.id, p.code, p.name, p.status, p.stage, p.priority, p.deadline, lead.name AS lead_name`;
-    const fromProjects = `FROM projects p LEFT JOIN users lead ON lead.id = p.lead_id WHERE p.status <> 'Completed'`;
+  // A person's open project parts and how their last 7 working days went.
+  r.get('/people/:id', (req, res) => {
+    const id = requireId(req.params.id, 'person');
+    const user = db.prepare('SELECT id, name, title, active FROM users WHERE id = ?').get(id);
+    if (!user) throw new InputError('That person was not found.', 404);
+    const days = [];
+    for (let d = today(); days.length < 7; d = addDays(d, -1)) {
+      if (config.workDays.includes(isoWeekday(d))) days.unshift(d);
+    }
+    const rows = db.prepare('SELECT task_date, status FROM tasks WHERE user_id = ? AND task_date >= ? AND task_date <= ?')
+      .all(id, days[0], days[days.length - 1]);
     res.json({
-      today: day,
-      me: {
-        ...countsFor(mine),
-        unfinished: db.prepare("SELECT COUNT(*) AS n FROM tasks WHERE user_id = ? AND status = 'open' AND task_date < ?").get(req.user.id, day).n,
-      },
-      team: { ...countsFor(team), people, planned: new Set(team.map((t) => t.user_id)).size },
-      projects: {
-        active: db.prepare(`SELECT COUNT(*) AS n ${fromProjects}`).get().n,
-        overdue: db.prepare(`SELECT ${projectCols} ${fromProjects} AND p.deadline < ? ORDER BY p.deadline`).all(day),
-        dueSoon: db.prepare(`SELECT ${projectCols} ${fromProjects} AND p.deadline >= ? AND p.deadline <= ? ORDER BY p.deadline`).all(day, soon),
-      },
-      myParts: db.prepare(`
+      user,
+      today: today(),
+      week: days.map((date) => ({ date, ...countsFor(rows.filter((t) => t.task_date === date)) })),
+      parts: db.prepare(`
         SELECT a.id, a.part, a.status, a.due_date, p.id AS project_id, p.code AS project_code, p.name AS project_name
         FROM assignments a JOIN projects p ON p.id = a.project_id
         WHERE a.user_id = ? AND a.status <> 'Done' AND p.status <> 'Completed'
-        ORDER BY a.due_date IS NULL, a.due_date, p.code`).all(req.user.id),
+        ORDER BY a.due_date IS NULL, a.due_date, p.code`).all(id),
     });
   });
 }

@@ -1,9 +1,9 @@
 import { api } from '../api.js';
-import { emptyRow, formDialog, h, mount, pill } from '../ui.js';
+import { formDialog, h, initials, mount } from '../ui.js';
 
 export async function renderPeople(main, app) {
   if (!app.isAdmin()) {
-    mount(main, h('div', { class: 'card' }, h('h1', {}, 'People'), h('p', { class: 'muted' }, 'Only an admin can manage the team.')));
+    mount(main, h('p', { class: 'empty panel' }, 'Only an admin can manage the team.'));
     return;
   }
   const people = await api.get('/users?all=1');
@@ -18,14 +18,15 @@ export async function renderPeople(main, app) {
     { name: 'title', label: 'Job title', max: 80 },
     { name: 'role', label: 'Role', type: 'select', options: [['member', 'Member'], ['admin', 'Admin (can manage people)']] },
     {
-      name: 'password', label: isNew ? 'Temporary password' : 'New password (leave blank to keep)', type: 'password',
-      required: isNew, minlength: 8, autocomplete: 'new-password', hint: 'At least 8 characters. They can change it under their name, top right.',
+      name: 'password', label: isNew ? 'Temporary password' : 'New password', type: 'password',
+      required: isNew, minlength: 8, autocomplete: 'new-password',
+      hint: isNew ? 'At least 8 characters. They can change it from My account.' : 'Leave blank to keep the current password.',
     },
     ...(isNew ? [] : [{ name: 'active', label: 'Active (can sign in and appears in lists)', type: 'checkbox', full: true }]),
   ];
 
   const edit = (u) => formDialog({
-    title: u ? `Edit ${u.name}` : 'Add a team member',
+    title: u ? u.name : 'Add a team member',
     fields: fields(!u),
     values: u ? { ...u, active: Boolean(u.active) } : { role: 'member' },
     submitLabel: u ? 'Save' : 'Add person',
@@ -36,20 +37,18 @@ export async function renderPeople(main, app) {
     },
   }).then((ok) => ok && refresh());
 
+  const row = (u) => h('li', {}, h('div', { class: 'row' },
+    h('span', { class: 'avatar', 'aria-hidden': 'true' }, initials(u.name)),
+    h('div', { class: 'row-main' },
+      h('div', { class: 'row-title' }, u.name, u.id === app.me.id ? h('span', { class: 'faint' }, ' (you)') : null),
+      h('div', { class: 'row-sub' }, [u.email, u.role === 'admin' ? 'Admin' : null, u.active ? null : 'Inactive'].filter(Boolean).join(' · '))),
+    h('div', { class: 'row-side' },
+      h('button', { type: 'button', class: 'btn', onclick: () => edit(u) }, 'Edit'))));
+
   mount(main,
-    h('div', { class: 'page-head' },
-      h('div', {}, h('h1', {}, 'People'), h('p', { class: 'sub' }, 'Everyone who can sign in. Inactive people keep their history but cannot sign in.')),
+    h('a', { class: 'back', href: '#/account' }, '‹ My account'),
+    h('div', { class: 'head' },
+      h('div', {}, h('h1', {}, 'Manage people'), h('p', { class: 'sub' }, 'Inactive people keep their history but cannot sign in.')),
       h('button', { type: 'button', class: 'btn btn-primary', onclick: () => edit(null) }, 'Add a team member')),
-    h('section', { class: 'card' },
-      h('div', { class: 'table-wrap' },
-        h('table', { class: 'data' },
-          h('thead', {}, h('tr', {}, ['Name', 'Email', 'Job title', 'Role', 'Status', ''].map((t) => h('th', {}, t)))),
-          h('tbody', {}, people.length ? people.map((u) => h('tr', {},
-            h('td', { class: 'nowrap' }, u.name, u.id === app.me.id ? h('span', { class: 'muted small' }, ' (you)') : null),
-            h('td', {}, u.email),
-            h('td', {}, u.title || h('span', { class: 'muted' }, '—')),
-            h('td', {}, u.role === 'admin' ? pill('Admin', 'accent') : 'Member'),
-            h('td', {}, u.active ? pill('Active', 'ok') : pill('Inactive')),
-            h('td', {}, h('button', { type: 'button', class: 'icon-btn', onclick: () => edit(u) }, 'Edit'))))
-            : emptyRow(6, 'No people yet.'))))));
+    h('ul', { class: 'rows panel' }, people.map(row)));
 }

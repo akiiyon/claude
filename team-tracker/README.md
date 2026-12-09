@@ -14,18 +14,19 @@ It runs on one PC or server in the office. People open it in their browser, and 
 
 ## Screens
 
-| Screen | What it's for |
+The app opens on your own day and keeps each screen to one short list. Details appear when you open a project or a person.
+
+| Screen | What it shows |
 |---|---|
-| **Home** | Your tasks today, how many people have planned their day, your parts of projects, deadlines in the next 14 days, and projects past their deadline |
-| **My day** | Add today's tasks, optionally linked to a project. Tick them off, carry one forward, or press **Close the day** to carry everything still open to the next working day. Unfinished tasks from a day you forgot to close are offered for bringing into today. Use the arrows or date picker to look back, or to plan ahead. |
-| **Team day** | Everyone's list for a day: who planned, what's done, what's open, what was carried |
-| **Projects** | All projects with stage, status, priority, lead, team, parts done, latest revision and deadline (with days left or days late). Filter by status, search, or show only yours. |
-| **Project** | Details, *Who is doing what* (person, part, status, due date), *Revisions* (rev, description, status, submitted / returned dates, remarks), and *History* |
-| **People** (admin only) | Add team members, reset passwords, make someone an admin, deactivate people who leave |
+| **My day** (the start page) | One box to add a task, your list for the day, and a **Close the day** button. Tick a task when it's done. **→** moves it to the next working day. **⋯** edits or deletes it. **+ Link to a project** ties a task to a project. The ‹ › arrows step through days, and clicking the date opens a calendar. |
+| **Team** | One line per person showing how many of their tasks are done today. Open a person to see their day, the project parts they're working on, and their last 7 working days. |
+| **Projects** | One line per project: name, status, deadline (with days left or days late) and a small progress bar of parts done. Use search, or **Show completed**. |
+| **Project** | Name, status, deadline and a one-line summary, then tabs: **People & parts** (who does which part, with due date and status), **Revisions**, **Details** (client, stage, priority, dates, description) and **History**. |
+| **My account** | Change your password. Admins also find **Manage people** here: add team members, reset passwords, make someone an admin, and deactivate people who leave. |
 
 ## How carrying forward works
 
-- **Carry forward** on a task moves it to the next working day. The original stays on its own day marked "carried forward", so each day keeps an honest record.
+- **→** on a task moves it to the next working day. The original stays on its own day marked "carried forward", so each day keeps an honest record.
 - **Close the day** does the same for every task still open.
 - A carried task shows how many times it has been carried. Tasks that keep moving stand out.
 - **Forgot to close a day:** the next day, My day offers to bring those tasks into today.
@@ -42,7 +43,7 @@ cp .env.example .env      # optional: port, time zone, working days
 npm start                 # http://localhost:3100
 ```
 
-Open the address in a browser. The first visit asks you to create the admin account. Then go to **People** and add the team. Each person gets a temporary password, and they can change it under their name at the top right.
+Open the address in a browser. The first visit asks you to create the admin account. Then go to **My account → Manage people** and add the team. Each person gets a temporary password, and they can change it under **My account** (their name, top right).
 
 To let colleagues reach it, run it on a machine they can all reach and share `http://<that-machine>:3100`. If it's served over HTTPS (for example behind IIS, nginx or a company reverse proxy), set `COOKIE_SECURE=true`.
 
