@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydro-mechanical portfolio</title>
+<meta name="claude:search" content="Portfolio of a hydro-mechanical engineer at Aquagreen. An illustrated, working cross-section of a pumped storage project runs in generating and pumping modes; visitors zoom into the reservoirs, trash racks, gates, surge shaft, pressure shaft and powerhouse, then size a trash rack, wheel gate and steel liner with live calculators.">
+<meta name="description" content="Hydro-mechanical design for hydropower and pumped storage: an interactive PSP, live design calculators and work experience.">
+<link rel="icon" href="img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#design">Skip to design work</a>
+<header>
+  <a class="brand" href="#scheme"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h5v24H4zM23 4h5v24h-5z" fill="currentColor"/><path d="M10 5h12v11H10z" fill="#f4572b"/><path d="M10 21q3-3 6 0t6 0v7H10z" fill="#22a9bd"/></svg><span id="brand">Hydro-mechanical engineer</span></a>
+  <nav aria-label="Main"><a href="#scheme">Scheme</a><a href="#design">Design</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav>
+</header>
+
+<main>
+<section id="scheme" aria-label="Interactive pumped storage project">
+  <div class="stage" id="stage">
+    <svg id="psp" viewBox="0 0 1600 760" role="group" aria-label="Cross-section of a pumped storage project, from the upper reservoir on the left to the lower reservoir on the right">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3da"/><stop offset="1" stop-color="#f7f0dc"/></linearGradient>
+        <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc0cd"/><stop offset="1" stop-color="#0f7f97"/></linearGradient>
+        <linearGradient id="stl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a4f"/><stop offset="1" stop-color="#d63f17"/></linearGradient>
+        <clipPath id="ground"><path d="M-900 235H325L352 120C420 110 500 70 600 62C720 55 800 180 880 290C960 390 1080 440 1200 500L1262 520L1285 628L1522 640L1620 655H2500V1700H-900Z"/></clipPath>
+      </defs>
+      <rect x="-900" y="-1000" width="3400" height="1000" fill="#9fd3da"/>
+      <rect x="-900" y="-1" width="3400" height="700" fill="url(#sky)"/>
+      <circle cx="850" cy="105" r="42" fill="#fff8e2"/>
+      <path d="M-900 200Q-300 40 120 90T700 200T1150 380T1640 400T2500 330V800H-900Z" fill="#b5d8d2"/>
+      <path d="M900 420Q1150 380 1330 450T1640 440T2500 400V800H900Z" fill="#86b8b0"/>
+      <rect id="upW" x="50" y="150" width="300" height="100" fill="url(#wat)"/>
+      <rect id="loW" x="1255" y="560" width="272" height="100" fill="url(#wat)"/>
+      <g clip-path="url(#ground)">
+        <rect x="-900" y="0" width="3400" height="1700" fill="#456762"/>
+        <path d="M-900 300C0 290 300 190 600 190C850 190 900 440 1150 560S1700 700 2500 720V1700H-900Z" fill="#395955"/>
+        <path d="M-900 420C0 410 300 330 600 335C850 340 950 560 1200 660S1800 780 2500 800V1700H-900Z" fill="#2e4b49"/>
+        <path d="M-900 570C0 560 350 505 620 520C850 535 980 690 1250 760S1800 860 2500 880V1700H-900Z" fill="#253f3e"/>
+        <path d="M-900 720C100 715 400 690 650 705C900 720 1050 800 1300 840S1900 930 2500 960V1700H-900Z" fill="#1d3435"/>
+        <path d="M430 60L560 900M760 60L700 900M1120 380L1010 1000" stroke="#1d343555" stroke-width="3" fill="none"/>
+      </g>
+      <path d="M352 120C420 110 500 70 600 62C720 55 800 180 880 290C960 390 1080 440 1200 500L1262 520" fill="none" stroke="#83ab5c" stroke-width="7" stroke-linecap="round"/>
+      <!-- trees -->
+      <g fill="#4f8150"><path d="M455 92l10-32 10 32zM478 84l12-38 12 38zM690 78l11-34 11 34zM716 92l9-28 9 28zM1010 421l11-34 11 34zM1036 432l9-26 9 26zM1130 468l11-34 11 34z"/></g>
+      <!-- dams -->
+      <path d="M-70 238L26 128H62L134 238Z" fill="#b29a74"/><path d="M62 128L134 238H116L50 128Z" fill="#8b7552"/>
+      <path d="M1520 642V532H1542L1626 657Z" fill="#dcded6"/><path d="M1542 532L1626 657H1602L1530 532Z" fill="#b4bab3"/>
+      <!-- access and shafts -->
+      <path d="M385 222V104" stroke="#d9ddd6" stroke-width="26"/><path d="M385 222V104" stroke="#17393c" stroke-width="16"/>
+      <path d="M1238 604V505" stroke="#d9ddd6" stroke-width="26"/><path d="M1238 604V505" stroke="#17393c" stroke-width="16"/>
+      <path d="M1100 652V566" stroke="#d9ddd6" stroke-width="22"/><path d="M1100 652V566" stroke="#17393c" stroke-width="13"/>
+      <path d="M1076 566V546Q1100 524 1124 546V566Z" fill="#17393c" stroke="#d9ddd6" stroke-width="4"/>
+      <path d="M620 232V72" stroke="#d9ddd6" stroke-width="40"/><path d="M620 232V72" stroke="#17393c" stroke-width="30"/>
+      <rect id="surge" x="605" y="150" width="30" height="82" fill="#3cc0cd"/>
+      <!-- conductors -->
+      <g fill="none" stroke-linejoin="round">
+        <path d="M330 222L640 232H690Q722 232 722 264V588Q722 620 754 620H930" stroke="#d9ddd6" stroke-width="25"/>
+        <path d="M690 232Q722 232 722 264V588Q722 620 754 620H930" stroke="#f4572b" stroke-width="19"/>
+        <path d="M985 640Q985 662 1010 662H1130Q1160 662 1185 640Q1212 604 1240 604H1283" stroke="#d9ddd6" stroke-width="25"/>
+        <path d="M330 222L640 232H690Q722 232 722 264V588Q722 620 754 620H960" stroke="#22a9bd" stroke-width="13"/>
+        <path d="M985 640Q985 662 1010 662H1130Q1160 662 1185 640Q1212 604 1240 604H1283" stroke="#22a9bd" stroke-width="14"/>
+      </g>
+      <!-- powerhouse -->
+      <path d="M930 652V528Q985 474 1040 528V652Z" fill="#f3efe2" stroke="#d9ddd6" stroke-width="6"/>
+      <path d="M936 534H1034" stroke="#17393c" stroke-width="4"/><path d="M965 526h34v12h-34z" fill="#e0a72e"/>
+      <path d="M936 578H1034V584H936z" fill="#9aa6a1"/>
+      <path d="M958 552h54v26h-54z" fill="#1f7a6f"/><path d="M958 552h54v7h-54z" fill="#35a091"/>
+      <path d="M981 578h8v34h-8z" fill="#5c6c6b"/>
+      <path d="M925 613h40v14h-40z" fill="#22a9bd"/>
+      <circle cx="985" cy="621" r="21" fill="#17393c"/><circle cx="985" cy="621" r="17" fill="#22a9bd"/>
+      <g id="runner" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M985 609v24M973 621h24M977 613l16 16M993 613l-16 16"/></g>
+      <path d="M978 636h14l4 16h-22z" fill="#22a9bd"/>
+      <circle cx="914" cy="620" r="13" fill="#f4572b" stroke="#fff" stroke-width="2"/><path id="miv" d="M905 620h18" stroke="#fff" stroke-width="4"/>
+      <!-- switchyard and line -->
+      <g stroke="#294f52" stroke-width="3" fill="none"><path d="M1176 488l10-70 10 70M1170 432h32M1174 446h24M1181 455l12 16M1191 455l-12 16"/><path d="M1202 432Q1420 470 1690 380M1170 432Q1130 470 1080 440" stroke-width="1.5"/></g>
+      <!-- flow -->
+      <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path class="flow" d="M290 222H330L640 232H690Q722 232 722 264V588Q722 620 754 620H965"/><path class="flow" d="M985 640Q985 662 1010 662H1130Q1160 662 1185 640Q1212 604 1240 604H1325"/></g>
+      <!-- gates -->
+      <g id="gUp"><path d="M385 110V205" stroke="#fff" stroke-width="2"/><rect x="378" y="203" width="14" height="30" fill="url(#stl)" stroke="#fff" stroke-width="1.5"/></g>
+      <g id="gDt"><path d="M1100 560V640" stroke="#fff" stroke-width="2"/><rect x="1094" y="644" width="12" height="28" fill="url(#stl)" stroke="#fff" stroke-width="1.5"/></g>
+      <g id="gLo"><path d="M1238 510V590" stroke="#fff" stroke-width="2"/><rect x="1231" y="588" width="14" height="30" fill="url(#stl)" stroke="#fff" stroke-width="1.5"/></g>
+      <path d="M366 104V80L385 68L404 80V104Z" fill="#f3efe2"/><path d="M362 82L385 66L408 82" stroke="#f4572b" stroke-width="5" fill="none"/><path d="M379 88h12v16h-12z" fill="#17393c"/>
+      <path d="M1220 508V484L1238 472L1256 484V508Z" fill="#f3efe2"/><path d="M1216 486L1238 470L1260 486" stroke="#f4572b" stroke-width="5" fill="none"/><path d="M1232 492h12v16h-12z" fill="#17393c"/>
+      <!-- racks -->
+      <g stroke="#f4572b" stroke-width="3"><path d="M319 238L334 194M325 240L340 196" stroke-width="4"/><path d="M322 230l6 2M325 221l6 2M328 212l6 2M331 203l6 2"/><path d="M1282 624L1273 582M1289 622L1280 580" stroke-width="4"/><path d="M1280 614l7-2M1278 604l7-2M1276 594l7-2"/></g>
+      <g id="spots"></g>
+    </svg>
+    <div class="intro" id="intro">
+      <h1 id="h1">I design the steel that holds back the water</h1>
+      <p id="lead">Engineer at Aquagreen, working on hydropower and pumped storage. Everything drawn in orange is hydro-mechanical. Select any part to look inside.</p>
+    </div>
+    <article class="panel" id="panel" hidden aria-live="polite"></article>
+  </div>
+
+  <div class="parts" id="parts" role="group" aria-label="Parts of the scheme"></div>
+
+  <div class="dock">
+    <div class="ctl">
+      <fieldset><legend>Mode</legend><div class="seg" id="mode"><button data-v="1">Generate</button><button data-v="0">Standstill</button><button data-v="-1">Pump</button></div></fieldset>
+      <fieldset><legend>Units running</legend><div class="seg" id="units"><button>1</button><button>2</button><button>3</button><button>4</button></div></fieldset>
+      <fieldset><legend>Events</legend><div class="row"><button id="gate" class="line">Close intake gate</button><button id="trip" class="hot">Trip all units</button></div></fieldset>
+    </div>
+    <dl class="read">
+      <div><dt id="kPl">Output</dt><dd><b id="kP"></b> MW</dd></div>
+      <div><dt>Discharge</dt><dd><b id="kQ"></b> m³/s</dd></div>
+      <div><dt>Gross head</dt><dd><b id="kH"></b> m</dd></div>
+      <div><dt>Stored energy</dt><dd><b id="kE"></b> MWh</dd></div>
+      <div><dt>Surge level</dt><dd><b id="kS"></b> m</dd></div>
+    </dl>
+    <p class="say" id="say" role="status"></p>
+    <p class="note">Reference scheme, 4 × 250 MW, with representative figures. It is not a client project. Vertical scale is stretched at the reservoirs; levels run about 360 times faster than real time and surges 25 times.</p>
+  </div>
+</section>
+
+<section id="design" class="band">
+  <div class="wrap">
+    <h2>Three design packages you can size yourself</h2>
+    <p class="sub">Move the inputs and the drawing, loads and checks follow. These are first-pass hand checks, the kind done before any finite element model.</p>
+  </div>
+  <div class="wrap bench" id="b-rack">
+    <svg viewBox="0 0 560 400" role="img" aria-label="Trash rack bars seen from above, with flow passing between them"></svg>
+    <div><h3>Intake trash rack</h3><p>Bars close enough to protect the runner, open enough to keep head loss down, and stiff enough not to sing in the flow.</p><div class="in"></div><dl class="out"></dl><p class="chk"></p><p class="ref">Head loss by Kirschmer on a rack inclined at 75° with 75 × 12 mm bars, vortex shedding at Strouhal 0.155, bar frequency with added water mass and end coefficient 16. Code context: IS 11388.</p></div>
+  </div>
+  <div class="wrap bench flip" id="b-gate">
+    <svg viewBox="0 0 560 400" role="img" aria-label="Fixed wheel gate elevation with girders placed for equal load, beside its water pressure diagram"></svg>
+    <div><h3>Fixed wheel intake gate</h3><p>Girders crowd toward the sill so each carries the same share. The gate must also close under its own weight, with water flowing.</p><div class="in"></div><dl class="out"></dl><p class="chk"></p><p class="ref">Closing check takes wheel, bearing and seal friction as 1.5% of water load and buoyancy as 13% of weight. Downpull or uplift is left out. Code context: IS 4622.</p></div>
+  </div>
+  <div class="wrap bench" id="b-pipe">
+    <svg viewBox="0 0 560 400" role="img" aria-label="Steel liner cross-section and plate thickness along the shaft"></svg>
+    <div><h3>Pressure shaft steel liner</h3><p>Plate thickness steps up with depth. Steel grade and the share of pressure passed to rock decide whether it can still be welded sensibly.</p><div class="in"></div><dl class="out"></dl><p class="chk"></p><p class="ref">Hoop stress with allowable 0.6 of yield, 0.95 weld efficiency, 2 mm corrosion allowance and a (D + 500)/400 handling minimum. Buckling under external water is a separate check. Code context: IS 11639.</p></div>
+  </div>
+</section>
+
+<section id="projects" class="band" hidden><div class="wrap"><h2>Projects</h2><div class="proj" id="proj"></div></div></section>
+
+<section id="experience" class="band deep">
+  <div class="wrap">
+    <h2 id="role">Engineer, Aquagreen</h2>
+    <p class="sub" id="roleText"></p>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap tool">
+    <div><h2>Arya, a design consultant for hydro-mechanical work</h2><p>An AI assistant I built that answers questions on gates, trash racks, penstocks and bifurcations, citing its sources. It searches curated notes on Indian Standards and any design documents you upload.</p><a class="btn" href="https://github.com/akiiyon/claude">See the code on GitHub</a></div>
+    <img src="img/arya.jpg" alt="Arya answering a design question with cited sources" loading="lazy">
+  </div>
+</section>
+</main>
+<footer id="contact" class="band"><div class="wrap"><h2>Working on a gate, a liner or a whole PSP?</h2><div class="row" id="links"></div></div></footer>
+<script src="js/content.js"></script><script src="js/psp.js"></script><script src="js/design.js"></script><script src="js/main.js"></script>
+</body>
+</html>
